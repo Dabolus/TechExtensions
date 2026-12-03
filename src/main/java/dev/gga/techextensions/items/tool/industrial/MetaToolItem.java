@@ -18,12 +18,14 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Shearable;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -34,7 +36,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.EnchantmentCategory;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BeehiveBlock;
+import net.minecraft.world.level.block.PumpkinBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.BlockHitResult;
 import reborncore.api.IToolHandler;
 import reborncore.common.powerSystem.RcEnergyTier;
 import reborncore.common.util.ItemUtils;
@@ -221,12 +227,70 @@ public class MetaToolItem extends Item implements TEEnergyItem, IToolHandler {
             return tryUse;
         }
 
+        tryUse = shearBlock(context);
+        if (tryUse != InteractionResult.PASS) {
+            return tryUse;
+        }
+
         tryUse = Items.NETHERITE_SHOVEL.useOn(context);
         if (tryUse != InteractionResult.PASS) {
             return tryUse;
         }
 
         return TEItemsUtils.placeTorch(context);
+    }
+
+    /**
+     * Carves a pumpkin or harvests a full hive.
+     * Those blocks test for `Items.SHEARS` itself, so the block's own interaction runs with a stand-in pair of shears.
+     */
+    private InteractionResult shearBlock(UseOnContext context) {
+        Level level = context.getLevel();
+        ItemStack stack = context.getItemInHand();
+        BlockState state = level.getBlockState(context.getClickedPos());
+        boolean shearable = state.getBlock() instanceof PumpkinBlock
+                || (state.getBlock() instanceof BeehiveBlock
+                        && state.getValue(BeehiveBlock.HONEY_LEVEL) >= BeehiveBlock.MAX_HONEY_LEVELS);
+        int cost = TechExtensionsConfig.metaToolCost;
+        if (!shearable || getStoredEnergy(stack) < cost) {
+            return InteractionResult.PASS;
+        }
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+        BlockHitResult hit = new BlockHitResult(
+                context.getClickLocation(), context.getClickedFace(), context.getClickedPos(), context.isInside());
+        // Blocks read the held item from the player here, so the shears go in the hand for the call
+        Player player = context.getPlayer();
+        InteractionHand hand = context.getHand();
+        player.setItemInHand(hand, new ItemStack(Items.SHEARS));
+        InteractionResult result = state.use(level, player, hand, hit);
+        player.setItemInHand(hand, stack);
+        if (result.consumesAction()) {
+            tryUseEnergy(stack, cost);
+        }
+        return result;
+    }
+
+    /**
+     * Shears sheep, mooshrooms, snow golems and the like.
+     * Those entities test for `Items.SHEARS` itself, so the tool shears them directly through `Shearable`.
+     */
+    @Override
+    public InteractionResult interactLivingEntity(
+            ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
+        int cost = TechExtensionsConfig.metaToolCost;
+        if (!(target instanceof Shearable shearable)
+                || !shearable.readyForShearing()
+                || getStoredEnergy(stack) < cost) {
+            return InteractionResult.PASS;
+        }
+        if (!target.level().isClientSide()) {
+            shearable.shear(SoundSource.PLAYERS);
+            target.gameEvent(GameEvent.SHEAR, player);
+            tryUseEnergy(stack, cost);
+        }
+        return InteractionResult.sidedSuccess(target.level().isClientSide());
     }
 
     @Override
