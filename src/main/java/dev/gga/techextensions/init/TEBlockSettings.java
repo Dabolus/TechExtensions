@@ -5,14 +5,14 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
 public class TEBlockSettings {
     private static BlockBehaviour.Properties metal(String name) {
         return BlockBehaviour.Properties.of()
-                .sound(SoundType.METAL)
+                .sound(BlockSoundSets.METAL)
                 .mapColor(MapColor.METAL)
                 .strength(2f, 2f)
                 .setId(key(name));

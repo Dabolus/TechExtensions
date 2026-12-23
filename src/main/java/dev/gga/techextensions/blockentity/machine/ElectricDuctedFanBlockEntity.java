@@ -7,8 +7,8 @@ import dev.gga.techextensions.init.TEContent;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BubbleColumnUpParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -99,7 +99,7 @@ public class ElectricDuctedFanBlockEntity extends PowerAcceptorBlockEntity
             return 1.0;
         }
         double ratio = (double) (Math.min(storedEnergy, maxCost) - minCost) / (maxCost - minCost);
-        return Mth.clamp(ratio, 0.0, 1.0);
+        return Math.clamp(ratio, 0.0, 1.0);
     }
 
     /** Stacked fans increase both reach and strength. */
@@ -203,8 +203,7 @@ public class ElectricDuctedFanBlockEntity extends PowerAcceptorBlockEntity
 
         // Check if the block in front of the fan is water
         BlockPos frontPos = pos.relative(facing);
-        boolean isUnderwater = world.getFluidState(frontPos).is(Fluids.WATER)
-                || world.getFluidState(frontPos).is(Fluids.FLOWING_WATER);
+        boolean isUnderwater = world.getFluidState(frontPos).is(Fluids.WATER);
 
         // More particles with more stacked fans and higher power
         int baseParticles = 1 + (int) Math.round(powerRatio * 8);
@@ -267,7 +266,7 @@ public class ElectricDuctedFanBlockEntity extends PowerAcceptorBlockEntity
             }
 
             world.addParticle(
-                    isUnderwater ? ParticleTypes.BUBBLE_COLUMN_UP : ParticleTypes.CLOUD,
+                    isUnderwater ? new BubbleColumnUpParticleOptions(0.0F) : ParticleTypes.CLOUD,
                     x,
                     y,
                     z,

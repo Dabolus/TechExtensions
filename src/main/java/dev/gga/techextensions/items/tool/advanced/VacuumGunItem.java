@@ -46,7 +46,7 @@ public class VacuumGunItem extends Item implements RcEnergyItem, IUpgradeable {
     public final RcEnergyTier tier = RcEnergyTier.HIGH;
 
     public VacuumGunItem(String name) {
-        super(TEItemSettings.item(name).durability(0));
+        super(TEItemSettings.item(name).stacksTo(1));
     }
 
     // Mode handling

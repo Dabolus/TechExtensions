@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
@@ -167,7 +166,7 @@ public final class ItemAnimationManager {
             if (path.size() < 2) {
                 return path.getFirst();
             }
-            double targetDist = totalLength * Mth.clamp(progress, 0.0, 1.0);
+            double targetDist = totalLength * Math.clamp(progress, 0.0, 1.0);
             for (int i = 1; i < path.size(); i++) {
                 if (cumulativeLength[i] >= targetDist) {
                     double segStart = cumulativeLength[i - 1];

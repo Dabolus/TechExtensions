@@ -37,24 +37,18 @@ public abstract class AbstractUpgradeableItemScreen<T extends AbstractContainerM
     }
 
     @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
+    protected boolean hasClickedOutside(double mouseX, double mouseY) {
         // Upgrade slots sit outside the screen bounds: treat a click on them as inside the screen
-        return getHoveredSlot(mouseX, mouseY) == null && super.hasClickedOutside(mouseX, mouseY, left, top);
+        return getHoveredSlot() == null && super.hasClickedOutside(mouseX, mouseY);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float partialTicks) {
-        super.extractRenderState(drawContext, mouseX, mouseY, partialTicks);
-        this.extractTooltip(drawContext, mouseX, mouseY);
-    }
-
-    @Override
-    public void extractContents(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float partialTicks) {
+    public void extractContents(GuiGraphicsExtractor drawContext) {
         builder.drawDefaultBackground(drawContext, this.leftPos, this.topPos, this.imageWidth, this.imageHeight);
         drawUpgradePanel(drawContext);
         extractItemContents(drawContext);
         drawPlayerInventorySlots(drawContext);
-        super.extractContents(drawContext, mouseX, mouseY, partialTicks);
+        super.extractContents(drawContext);
     }
 
     /** Draws the item-specific slots and decorations. Coordinates passed to {@link #drawSlot} are screen-relative. */

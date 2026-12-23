@@ -35,7 +35,7 @@ public class BubbleGunMenu extends AbstractContainerMenu {
         this.inventory = BubbleGunItem.getInventory(this.gunStack);
 
         // Soap slot (index 0) — centered top area
-        this.addSlot(new Slot(this.inventory, BubbleGunItem.SOAP_SLOT, 80, 17) {
+        this.addSlot(new Slot(this.inventory, BubbleGunItem.SOAP_SLOT, 80, 17, Slot.Section.INPUT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.getItem() instanceof SoapItem;
@@ -44,7 +44,7 @@ public class BubbleGunMenu extends AbstractContainerMenu {
 
         // Water container input slot (index 1) — left of center bottom area.
         // Accepts anything the Transfer API can drain water from: Tech Reborn water cells, water buckets, ...
-        this.addSlot(new Slot(this.inventory, BubbleGunItem.CELL_INPUT_SLOT, 62, 53) {
+        this.addSlot(new Slot(this.inventory, BubbleGunItem.CELL_INPUT_SLOT, 62, 53, Slot.Section.INPUT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return BubbleGunItem.isWaterContainer(stack);
@@ -52,7 +52,7 @@ public class BubbleGunMenu extends AbstractContainerMenu {
         });
 
         // Emptied container output slot (index 2) — right of center bottom area
-        this.addSlot(new Slot(this.inventory, BubbleGunItem.CELL_OUTPUT_SLOT, 98, 53) {
+        this.addSlot(new Slot(this.inventory, BubbleGunItem.CELL_OUTPUT_SLOT, 98, 53, Slot.Section.RESULT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false; // Output only
@@ -61,29 +61,35 @@ public class BubbleGunMenu extends AbstractContainerMenu {
 
         // 2 Upgrade Slots (on the left side, matching Vacuum Gun layout)
         for (int j = 0; j < BubbleGunItem.ALLOWED_UPGRADES; j++) {
-            this.addSlot(new Slot(this.inventory, BubbleGunItem.INVENTORY_SIZE + j, -18, 12 + j * 18) {
-                @Override
-                public int getMaxStackSize() {
-                    return 1;
-                }
+            this.addSlot(
+                    new Slot(
+                            this.inventory,
+                            BubbleGunItem.INVENTORY_SIZE + j,
+                            -18,
+                            12 + j * 18,
+                            Slot.Section.CONTAINER) {
+                        @Override
+                        public int getMaxStackSize() {
+                            return 1;
+                        }
 
-                @Override
-                public boolean mayPlace(ItemStack stack) {
-                    return stack.getItem() instanceof IUpgrade;
-                }
-            });
+                        @Override
+                        public boolean mayPlace(ItemStack stack) {
+                            return stack.getItem() instanceof IUpgrade;
+                        }
+                    });
         }
 
         // Player Inventory
         for (int j = 0; j < 3; j++) {
             for (int k = 0; k < 9; k++) {
-                this.addSlot(new Slot(inventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18));
+                this.addSlot(new Slot(inventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18, Slot.Section.INVENTORY));
             }
         }
 
         // Hotbar
         for (int j = 0; j < 9; j++) {
-            this.addSlot(new Slot(inventory, j, 8 + j * 18, 142));
+            this.addSlot(new Slot(inventory, j, 8 + j * 18, 142, Slot.Section.HOTBAR));
         }
     }
 

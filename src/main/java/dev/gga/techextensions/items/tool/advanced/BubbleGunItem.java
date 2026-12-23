@@ -96,7 +96,7 @@ public class BubbleGunItem extends Item implements RcEnergyItem, IUpgradeable {
     public final RcEnergyTier tier = RcEnergyTier.HIGH;
 
     public BubbleGunItem(String name) {
-        super(TEItemSettings.item(name).durability(0));
+        super(TEItemSettings.item(name).stacksTo(1));
     }
 
     // --- Mode handling ---

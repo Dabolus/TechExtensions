@@ -1,6 +1,7 @@
 package dev.gga.techextensions.mixin;
 
 import dev.gga.techextensions.items.tool.advanced.CyberShieldItem;
+import java.util.Optional;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,8 +19,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class CyberShieldParryMixin {
     @Inject(method = "applyItemBlocking", at = @At("RETURN"))
     private void techextensions$onItemBlocking(
-            ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Float> cir) {
-        float blocked = cir.getReturnValue();
+            ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Optional<Float>> cir) {
+        float blocked = cir.getReturnValue().orElse(0.0F);
         if (blocked <= 0) return;
 
         LivingEntity self = (LivingEntity) (Object) this;

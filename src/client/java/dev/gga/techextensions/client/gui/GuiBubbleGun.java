@@ -9,7 +9,7 @@ import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
@@ -97,9 +97,9 @@ public class GuiBubbleGun extends AbstractUpgradeableItemScreen<BubbleGunMenu> {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float partialTicks) {
-        super.extractRenderState(drawContext, mouseX, mouseY, partialTicks);
-        drawTankTooltip(drawContext, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor drawContext) {
+        super.extractRenderState(drawContext);
+        drawTankTooltip(drawContext, drawContext.mouseX(), drawContext.mouseY());
     }
 
     @Override
@@ -115,8 +115,8 @@ public class GuiBubbleGun extends AbstractUpgradeableItemScreen<BubbleGunMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor drawContext, int mouseX, int mouseY) {
-        super.extractLabels(drawContext, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor drawContext) {
+        super.extractLabels(drawContext);
         if (!hasGun) {
             return;
         }
@@ -154,13 +154,7 @@ public class GuiBubbleGun extends AbstractUpgradeableItemScreen<BubbleGunMenu> {
                         int rw = Math.min(spriteSize, innerWidth - ox);
                         int rh = Math.min(spriteSize, fillHeight - oy);
                         drawContext.blitSprite(
-                                RenderPipelines.GUI_TEXTURED,
-                                waterSprite,
-                                fillX + ox,
-                                fillBottom - oy - rh,
-                                rw,
-                                rh,
-                                color);
+                                GuiPipeline.TEXTURED, waterSprite, fillX + ox, fillBottom - oy - rh, rw, rh, color);
                     }
                 }
                 drawContext.disableScissor();

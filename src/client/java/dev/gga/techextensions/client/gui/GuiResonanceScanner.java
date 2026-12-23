@@ -20,8 +20,8 @@ public class GuiResonanceScanner extends AbstractUpgradeableItemScreen<Resonance
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor drawContext, int mouseX, int mouseY) {
-        super.extractLabels(drawContext, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor drawContext) {
+        super.extractLabels(drawContext);
         // Read the live target slot of the open menu, which is what the player is looking at
         ItemStack targetStack =
                 this.menu.getSlot(ResonanceScannerItem.TARGET_SLOT).getItem();

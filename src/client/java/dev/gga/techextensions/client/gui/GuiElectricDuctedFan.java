@@ -19,8 +19,8 @@ public class GuiElectricDuctedFan extends GuiBase<BuiltScreenHandler> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor drawContext, int mouseX, int mouseY) {
-        super.extractLabels(drawContext, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor drawContext) {
+        super.extractLabels(drawContext);
         final Layer layer = Layer.FOREGROUND;
 
         long stored = blockEntity.getEnergy();
@@ -33,8 +33,8 @@ public class GuiElectricDuctedFan extends GuiBase<BuiltScreenHandler> {
                 19,
                 (int) stored,
                 (int) blockEntity.getMaxStoredPower(),
-                mouseX,
-                mouseY,
+                drawContext.mouseX(),
+                drawContext.mouseY(),
                 0,
                 layer);
 

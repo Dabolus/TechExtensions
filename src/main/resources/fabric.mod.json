@@ -30,12 +30,12 @@
 		"techextensions.mixins.json"
 	],
 	"depends": {
-		"fabricloader": ">=0.19.5",
+		"fabricloader": ">=0.20.1",
 		"minecraft": "${minecraftDependency}",
 		"java": ">=25",
 		"fabric-api": "*",
-		"techreborn": ">=6.2.1",
-		"reborncore": ">=6.2.1"
+		"techreborn": ">=6.3.0",
+		"reborncore": ">=6.3.0"
 	},
 	"accessWidener": "techextensions.classtweaker"
 }

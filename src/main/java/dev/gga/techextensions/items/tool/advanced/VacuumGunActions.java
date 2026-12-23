@@ -10,6 +10,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.dispenser.ShootProjectileDispenseBehavior;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -339,7 +341,7 @@ final class VacuumGunActions {
         Vec3 lookVec = player.getViewVector(1.0F).normalize();
         Vec3 spawnPos = eyePos.add(lookVec.scale(0.7));
 
-        ProjectileItem.DispenseConfig config = projectileItem.createDispenseConfig();
+        ShootProjectileDispenseBehavior config = getShootConfig(toShoot);
         Projectile projectile = projectileItem.asProjectile(world, spawnPos, toShoot, Direction.UP);
         projectile.setOwner(player);
         Projectile.spawnProjectileUsingShoot(
@@ -347,6 +349,19 @@ final class VacuumGunActions {
 
         world.playSound(null, player.blockPosition(), SoundEvents.DISPENSER_LAUNCH, SoundSource.PLAYERS, 1.0F, 1.2F);
         return true;
+    }
+
+    /** Power and uncertainty a dispenser would shoot the item with, looked up like the ominous item spawner does. */
+    private static ShootProjectileDispenseBehavior getShootConfig(ItemStack stack) {
+        Holder<List<DispenseBehavior>> behaviors = stack.get(DataComponents.DISPENSE_BEHAVIOR);
+        if (behaviors != null) {
+            for (DispenseBehavior behavior : behaviors.value()) {
+                if (behavior instanceof ShootProjectileDispenseBehavior shoot) {
+                    return shoot;
+                }
+            }
+        }
+        return ShootProjectileDispenseBehavior.DEFAULT;
     }
 
     private static void blowExplosive(ServerLevel world, Player player, ItemStack item, TrajectoryResult tr) {
@@ -361,12 +376,12 @@ final class VacuumGunActions {
     }
 
     private static void blowSpawnEgg(ServerLevel world, Player player, ItemStack takenItem, TrajectoryResult tr) {
-        SpawnEggItem spawnEgg = (SpawnEggItem) takenItem.getItem();
-        EntityType<?> entityType = spawnEgg.getType(takenItem);
-        if (entityType == null) return;
+        TypedEntityData<EntityType<?>> savedData = takenItem.get(DataComponents.ENTITY_DATA);
+        if (savedData == null) return;
+        EntityType<?> entityType = savedData.type();
         BlockPos target = tr.adjacentPos();
-        TypedEntityData<?> savedData = takenItem.get(DataComponents.ENTITY_DATA);
-        if (savedData != null) {
+        // Every spawn egg has entity data, but only captured mobs store more than the entity type in it
+        if (!savedData.copyTagWithoutId().isEmpty()) {
             Entity entity = entityType.create(world, EntitySpawnReason.LOAD);
             if (entity != null) {
                 savedData.loadInto(entity);

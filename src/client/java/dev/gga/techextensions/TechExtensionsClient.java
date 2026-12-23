@@ -14,25 +14,38 @@ import dev.gga.techextensions.particle.TEParticleTypes;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
-import net.minecraft.client.color.item.ItemTintSources;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 
 public class TechExtensionsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         TETooltipHandler.setup();
-        MenuScreens.register(TEContent.BUBBLE_GUN_MENU, GuiBubbleGun::new);
-        MenuScreens.register(TEContent.RESONANCE_SCANNER_MENU, GuiResonanceScanner::new);
-        MenuScreens.register(TEContent.VACUUM_GUN_MENU, GuiVacuumGun::new);
-        ItemTintSources.ID_MAPPER.put(
+        registerScreen(TEContent.BUBBLE_GUN_MENU, GuiBubbleGun::new);
+        registerScreen(TEContent.RESONANCE_SCANNER_MENU, GuiResonanceScanner::new);
+        registerScreen(TEContent.VACUUM_GUN_MENU, GuiVacuumGun::new);
+        Registry.register(
+                BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE,
                 Identifier.fromNamespaceAndPath(TechExtensions.MOD_ID, "resonance_scanner_screen_color"),
                 ResonanceScannerScreenTintSource.MAP_CODEC);
         // Render type for Electric Ducted Fan is set via block model JSON (render_type: cutout)
         registerMachineGuis();
         registerParticles();
         registerEntityRenderers();
+    }
+
+    /** Screens are looked up by the id of their menu type. */
+    private static <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void registerScreen(
+            MenuType<M> menu, MenuScreens.ScreenConstructor<M, S> factory) {
+        Registry.register(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(menu), factory);
     }
 
     @SuppressWarnings("unused")
@@ -47,6 +60,7 @@ public class TechExtensionsClient implements ClientModInitializer {
 
     private void registerEntityRenderers() {
         ModelLayerRegistry.registerModelLayer(BubbleTrapModel.LAYER_LOCATION, BubbleTrapModel::createBodyLayer);
-        EntityRenderers.register(TEContent.BUBBLE_TRAP_ENTITY, BubbleTrapEntityRenderer::new);
+        EntityRenderers.register(
+                BuiltInClientRegistries.ENTITY_RENDERER, TEContent.BUBBLE_TRAP_ENTITY, BubbleTrapEntityRenderer::new);
     }
 }

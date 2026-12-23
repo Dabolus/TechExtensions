@@ -13,7 +13,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 
 public class TEItemSettings {
     public static final TooltipDisplay UNBREAKABLE_HIDE =
-            new TooltipDisplay(false, new LinkedHashSet<>(Set.of(DataComponents.UNBREAKABLE)));
+            new TooltipDisplay(true, false, new LinkedHashSet<>(Set.of(DataComponents.UNBREAKABLE)));
 
     public static Item.Properties item(String name) {
         return new Item.Properties().setId(key(name));

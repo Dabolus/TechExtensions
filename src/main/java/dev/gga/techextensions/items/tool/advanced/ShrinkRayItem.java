@@ -151,7 +151,7 @@ public class ShrinkRayItem extends Item implements RcEnergyItem {
     }
 
     public ShrinkRayItem(String name) {
-        super(TEItemSettings.item(name).durability(0));
+        super(TEItemSettings.item(name).stacksTo(1));
     }
 
     /** Registers the server tick handler that drives beams and scale animations. */

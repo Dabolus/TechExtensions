@@ -4,7 +4,8 @@ import dev.gga.techextensions.blockentity.TEGuiType;
 import dev.gga.techextensions.blockentity.machine.ElectricDuctedFanBlockEntity;
 import dev.gga.techextensions.client.gui.GuiElectricDuctedFan;
 import java.util.Objects;
-import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.core.Registry;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 public record TEClientGuiType<T extends BlockEntity>(TEGuiType<T> guiType, TEGuiFactory<T> guiFactory) {
@@ -19,6 +20,6 @@ public record TEClientGuiType<T extends BlockEntity>(TEGuiType<T> guiType, TEGui
         this.guiType = Objects.requireNonNull(guiType);
         this.guiFactory = Objects.requireNonNull(guiFactory);
 
-        MenuScreens.register(guiType.screenHandlerType(), guiFactory());
+        Registry.register(BuiltInClientRegistries.MENU_SCREEN, guiType.identifier(), guiFactory);
     }
 }

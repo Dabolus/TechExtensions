@@ -11,6 +11,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -104,6 +105,7 @@ public class CyberShieldItem extends Item implements RcEnergyItem {
     public CyberShieldItem(String name) {
         super(TEItemSettings.unbreakable(name)
                 .equippableUnswappable(EquipmentSlot.OFFHAND)
+                .dispensed(DispenseBehaviorIds.EQUIPMENT)
                 .delayedComponent(
                         DataComponents.BLOCKS_ATTACKS,
                         provider -> createBlocksAttacks(provider, STANDARD_BLOCKING_ANGLE, CHARGED_DAMAGE_REDUCTION)));

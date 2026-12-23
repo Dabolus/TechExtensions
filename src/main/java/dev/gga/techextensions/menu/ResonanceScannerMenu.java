@@ -34,7 +34,7 @@ public class ResonanceScannerMenu extends AbstractContainerMenu {
         this.inventory = ResonanceScannerItem.getInventory(this.scannerStack);
 
         // Target slot
-        this.addSlot(new Slot(this.inventory, ResonanceScannerItem.TARGET_SLOT, 80, 35) {
+        this.addSlot(new Slot(this.inventory, ResonanceScannerItem.TARGET_SLOT, 80, 35, Slot.Section.INPUT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return !(stack.getItem() instanceof ResonanceScannerItem);
@@ -43,29 +43,35 @@ public class ResonanceScannerMenu extends AbstractContainerMenu {
 
         // Upgrade Slots
         for (int j = 0; j < ResonanceScannerItem.ALLOWED_UPGRADES; j++) {
-            this.addSlot(new Slot(this.inventory, ResonanceScannerItem.INVENTORY_SIZE + j, -18, 12 + j * 18) {
-                @Override
-                public int getMaxStackSize() {
-                    return 1;
-                }
+            this.addSlot(
+                    new Slot(
+                            this.inventory,
+                            ResonanceScannerItem.INVENTORY_SIZE + j,
+                            -18,
+                            12 + j * 18,
+                            Slot.Section.CONTAINER) {
+                        @Override
+                        public int getMaxStackSize() {
+                            return 1;
+                        }
 
-                @Override
-                public boolean mayPlace(ItemStack stack) {
-                    return stack.getItem() instanceof IUpgrade;
-                }
-            });
+                        @Override
+                        public boolean mayPlace(ItemStack stack) {
+                            return stack.getItem() instanceof IUpgrade;
+                        }
+                    });
         }
 
         // Player Inventory
         for (int j = 0; j < 3; j++) {
             for (int k = 0; k < 9; k++) {
-                this.addSlot(new Slot(inventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18));
+                this.addSlot(new Slot(inventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18, Slot.Section.INVENTORY));
             }
         }
 
         // Hotbar
         for (int j = 0; j < 9; j++) {
-            this.addSlot(new Slot(inventory, j, 8 + j * 18, 142));
+            this.addSlot(new Slot(inventory, j, 8 + j * 18, 142, Slot.Section.HOTBAR));
         }
     }
 

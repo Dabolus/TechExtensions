@@ -75,7 +75,7 @@ public class ResonanceScannerItem extends Item implements RcEnergyItem, IUpgrade
     public final RcEnergyTier tier = RcEnergyTier.HIGH;
 
     public ResonanceScannerItem(String name) {
-        super(TEItemSettings.item(name).durability(0));
+        super(TEItemSettings.item(name).stacksTo(1));
     }
 
     private static int[] buildScanOffsets() {
