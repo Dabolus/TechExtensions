@@ -365,7 +365,8 @@ final class VacuumGunActions {
         if (entityType == null) return;
         BlockPos target = tr.adjacentPos();
         TypedEntityData<?> savedData = takenItem.get(DataComponents.ENTITY_DATA);
-        if (savedData != null) {
+        // Every spawn egg has entity data, but only captured mobs store more than the entity type in it
+        if (savedData != null && !savedData.copyTagWithoutId().isEmpty()) {
             Entity entity = entityType.create(world, EntitySpawnReason.LOAD);
             if (entity != null) {
                 savedData.loadInto(entity);
